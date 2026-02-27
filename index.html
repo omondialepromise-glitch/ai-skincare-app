@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>DIALÉ - AI Skincare Assistant</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .app-container {
+            background: #ffffff;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 350px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #5c3c91;
+            margin-bottom: 10px;
+        }
+
+        p {
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 20px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #5c3c91;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #462b6f;
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background-color: #f0e5ff;
+            color: #333;
+            text-align: left;
+            white-space: pre-line;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h1>DIALÉ</h1>
+    <p>Your AI Skincare Assistant</p>
+
+    <form id="skinForm">
+        <label for="skinType">Skin Type:</label>
+        <input type="text" id="skinType" placeholder="e.g. Oily, Dry, Combination">
+
+        <label for="concern">Main Concern:</label>
+        <input type="text" id="concern" placeholder="e.g. Acne, Dark spots">
+
+        <button type="submit">Get Recommendation</button>
+    </form>
+
+    <div id="result"></div>
+</div>
+
+<script>
+document.getElementById("skinForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const skinType = document.getElementById("skinType").value;
+    const concern = document.getElementById("concern").value;
+    const resultBox = document.getElementById("result");
+
+    if (!skinType || !concern) {
+        resultBox.innerText = "Please enter both your skin type and concern.";
+        return;
+    }
+
+    resultBox.innerText = "DIALÉ is thinking... 🤖";
+
+    try {
+        const res = await fetch("/api/recommendation", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ skinType, concern })
+        });
+
+        const data = await res.json();
+
+        if (data.recommendation) {
+            resultBox.innerText = data.recommendation;
+        } else {
+            resultBox.innerText = "Sorry, something went wrong.";
+        }
+    } catch (err) {
+        resultBox.innerText = "Error connecting to AI.";
+    }
+});
+</script>
+
+</body>
+</html>
